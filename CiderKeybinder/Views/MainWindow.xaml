@@ -1,0 +1,663 @@
+<Window x:Class="CiderKeybinder.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:CiderKeybinder.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance vm:MainViewModel, IsDesignTimeCreatable=False}"
+        Title="Cider Keybinder"
+        Height="720" Width="1050"
+        MinHeight="500" MinWidth="800"
+        WindowStartupLocation="CenterScreen"
+        Icon="/Resources/app.ico"
+        Background="#FF1a1a2e">
+    <!-- DataContext set in code-behind by App.xaml.cs -->
+    <Window.Resources>
+        <!-- Accent color -->
+        <SolidColorBrush x:Key="AccentBrush" Color="#FFe07a2f" />
+        <SolidColorBrush x:Key="AccentHoverBrush" Color="#FFf09040" />
+        <SolidColorBrush x:Key="SurfaceBrush" Color="#FF22223a" />
+        <SolidColorBrush x:Key="SurfaceLightBrush" Color="#FF2d2d48" />
+        <SolidColorBrush x:Key="BorderBrush" Color="#FF3a3a5c" />
+        <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FFe8e8f0" />
+        <SolidColorBrush x:Key="TextSecondaryBrush" Color="#FF9090a8" />
+        <SolidColorBrush x:Key="ConnectedBrush" Color="#FF40c057" />
+        <SolidColorBrush x:Key="DisconnectedBrush" Color="#FFfa5252" />
+
+        <!-- Flat dark button style -->
+        <Style x:Key="DarkButton" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource SurfaceLightBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="16,8" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#FF3a3a58" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#FF44446a" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Accent button style -->
+        <Style x:Key="AccentButton" TargetType="Button" BasedOn="{StaticResource DarkButton}">
+            <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#FFc06820" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Small icon button (edit/delete) -->
+        <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource DarkButton}">
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="MinWidth" Value="0" />
+        </Style>
+
+        <!-- Dark TextBox style -->
+        <Style x:Key="DarkTextBox" TargetType="TextBox">
+            <Setter Property="Background" Value="#FF16162a" />
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="CaretBrush" Value="{StaticResource TextPrimaryBrush}" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+
+        <!-- Dark ComboBox toggle button -->
+        <ControlTemplate x:Key="DarkComboBoxToggle" TargetType="ToggleButton">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="20" />
+                </Grid.ColumnDefinitions>
+                <Border x:Name="Bd" Grid.ColumnSpan="2"
+                        Background="#FF16162a"
+                        BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="1" CornerRadius="4" />
+                <Path x:Name="Arrow" Grid.Column="1"
+                      Data="M0,0 L4,4 8,0" Stroke="{StaticResource TextSecondaryBrush}"
+                      StrokeThickness="1.5" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Grid>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Bd" Property="Background" Value="{StaticResource SurfaceLightBrush}" />
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+
+        <!-- Dark ComboBox style (global) -->
+        <Style TargetType="ComboBox">
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="8,5" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton x:Name="ToggleButton"
+                                          Template="{StaticResource DarkComboBoxToggle}"
+                                          IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                          Focusable="False"
+                                          ClickMode="Press" />
+                            <ContentPresenter x:Name="ContentSite"
+                                              IsHitTestVisible="False"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              Margin="{TemplateBinding Padding}"
+                                              VerticalAlignment="Center"
+                                              HorizontalAlignment="Left">
+                                <ContentPresenter.Resources>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                                    </Style>
+                                </ContentPresenter.Resources>
+                            </ContentPresenter>
+                            <Popup x:Name="Popup" Placement="Bottom"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   AllowsTransparency="True" Focusable="False"
+                                   PopupAnimation="Slide">
+                                <Grid x:Name="DropDown"
+                                      MinWidth="{TemplateBinding ActualWidth}"
+                                      MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                                      SnapsToDevicePixels="True">
+                                    <Border x:Name="DropDownBorder"
+                                            Background="#FF16162a"
+                                            BorderBrush="{StaticResource BorderBrush}"
+                                            BorderThickness="1" CornerRadius="4"
+                                            Margin="0,1,0,0" />
+                                    <ScrollViewer Margin="1,2" SnapsToDevicePixels="True">
+                                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" />
+                                    </ScrollViewer>
+                                </Grid>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Dark ComboBoxItem style -->
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="8,5" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter>
+                                <ContentPresenter.Resources>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                                    </Style>
+                                </ContentPresenter.Resources>
+                            </ContentPresenter>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource SurfaceLightBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#FF3a3a5c" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- BoolToColor converter for connection dot -->
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header bar -->
+        <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" Padding="20,14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Title + connection -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="CIDER KEYBINDER"
+                               FontSize="16" FontWeight="Bold"
+                               Foreground="{StaticResource AccentBrush}"
+                               VerticalAlignment="Center" />
+                    <Ellipse Width="10" Height="10" Margin="16,0,6,0" VerticalAlignment="Center">
+                        <Ellipse.Style>
+                            <Style TargetType="Ellipse">
+                                <Setter Property="Fill" Value="{StaticResource DisconnectedBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                                        <Setter Property="Fill" Value="{StaticResource ConnectedBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Ellipse.Style>
+                    </Ellipse>
+                    <TextBlock Text="{Binding ConnectionStatus}"
+                               FontSize="12"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+
+                <!-- Now playing: status + song + time (only show details when track data exists) -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding PlaybackStatus}"
+                               FontSize="14"
+                               Foreground="{StaticResource AccentBrush}"
+                               VerticalAlignment="Center"
+                               Margin="0,0,8,0"
+                               Visibility="{Binding HasTrackInfo, Converter={StaticResource BoolToVis}}" />
+                    <TextBlock Text="{Binding CurrentSong}"
+                               FontSize="12" FontStyle="Italic"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               VerticalAlignment="Center"
+                               MaxWidth="300"
+                               TextTrimming="CharacterEllipsis"
+                               Visibility="{Binding HasTrackInfo, Converter={StaticResource BoolToVis}}" />
+                    <TextBlock Text="{Binding TrackTimeDisplay}"
+                               FontSize="11" FontFamily="Consolas"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               VerticalAlignment="Center"
+                               Margin="10,0,0,0"
+                               Visibility="{Binding HasTrackInfo, Converter={StaticResource BoolToVis}}" />
+
+                    <!-- Volume display -->
+                    <Border Background="#FF2a2a46"
+                            BorderBrush="#FF4a4a6e"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            Padding="8,3"
+                            Margin="14,0,0,0"
+                            VerticalAlignment="Center"
+                            Visibility="{Binding HasTrackInfo, Converter={StaticResource BoolToVis}}">
+                        <StackPanel Orientation="Horizontal">
+                            <Viewbox Width="12" Height="12" VerticalAlignment="Center" Margin="0,0,5,0">
+                                <Path Fill="White"
+                                      Data="M176 384L112 384C103.2 384 96 376.8 96 368L96 272C96 263.2 103.2 256 112 256L176 256C184.5 256 192.6 252.6 198.6 246.6L316.7 128.6C317.1 128.2 317.6 128 318.1 128C319.2 128 320 128.9 320 129.9L320 510C320 511.1 319.1 511.9 318.1 511.9C317.6 511.9 317.1 511.7 316.7 511.3L198.6 393.4C192.6 387.4 184.5 384 176 384zM176 224L112 224C85.5 224 64 245.5 64 272L64 368C64 394.5 85.5 416 112 416L176 416L294.1 534.1C300.5 540.5 309.1 544 318.1 544C336.8 544 352 528.8 352 510.1L352 130C352 111.3 336.8 96.1 318.1 96.1C309.1 96.1 300.5 99.7 294.1 106L176 224zM419.2 246.4C413.9 253.5 415.3 263.5 422.4 268.8C438 280.5 448 299.1 448 320C448 340.9 438 359.5 422.4 371.2C415.3 376.5 413.9 386.5 419.2 393.6C424.5 400.7 434.5 402.1 441.6 396.8C464.9 379.3 480 351.4 480 320C480 288.6 464.9 260.7 441.6 243.2C434.5 237.9 424.5 239.3 419.2 246.4zM506.2 171.9C499.4 166.3 489.3 167.2 483.7 174C478.1 180.8 479 190.9 485.8 196.5C521.4 225.9 544 270.3 544 320C544 369.7 521.4 414.1 485.8 443.4C479 449 478 459.1 483.7 465.9C489.4 472.7 499.4 473.7 506.2 468.1C548.8 432.9 576 379.6 576 320C576 260.4 548.8 207.1 506.2 171.9z" />
+                            </Viewbox>
+                            <TextBlock Text="{Binding VolumeDisplay}"
+                                       FontSize="11" FontFamily="Consolas"
+                                       Foreground="{StaticResource TextPrimaryBrush}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Main content: left (bindings + settings) | right (log) -->
+        <Grid Grid.Row="1" Margin="20,16,20,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MinWidth="420" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="280" MinWidth="180" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Left column: bindings + settings -->
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Bindings list -->
+                <Border Grid.Row="0"
+                        Background="{StaticResource SurfaceBrush}"
+                        CornerRadius="6"
+                        BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="1">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Column headers -->
+                        <Border Grid.Row="0" Background="{StaticResource SurfaceLightBrush}"
+                                CornerRadius="6,6,0,0" Padding="16,10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="3*" MinWidth="100" />
+                                    <ColumnDefinition Width="4*" MinWidth="80" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="COMMAND"
+                                           FontSize="11" FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextSecondaryBrush}" />
+                                <TextBlock Grid.Column="1" Text="KEY BINDING"
+                                           FontSize="11" FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextSecondaryBrush}" />
+                                <TextBlock Grid.Column="2" Text="ACTIONS"
+                                           FontSize="11" FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                           Margin="0,0,4,0"
+                                           Width="80" HorizontalAlignment="Right" />
+                            </Grid>
+                        </Border>
+
+                        <!-- Items -->
+                        <ListBox Grid.Row="1"
+                                 ItemsSource="{Binding Bindings}"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 HorizontalContentAlignment="Stretch">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Padding" Value="0" />
+                                    <Setter Property="Margin" Value="0" />
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListBoxItem">
+                                                <Grid>
+                                                    <Border x:Name="Bd" Padding="16,10"
+                                                            Background="Transparent"
+                                                            BorderBrush="{StaticResource BorderBrush}"
+                                                            BorderThickness="0,0,0,1">
+                                                        <ContentPresenter />
+                                                    </Border>
+                                                    <!-- Flash overlay -->
+                                                    <Border x:Name="FlashOverlay"
+                                                            Background="{StaticResource AccentBrush}"
+                                                            Opacity="0"
+                                                            CornerRadius="2"
+                                                            IsHitTestVisible="False" />
+                                                </Grid>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Bd" Property="Background" Value="#10FFFFFF" />
+                                                    </Trigger>
+                                                    <DataTrigger Binding="{Binding IsFlashing}" Value="True">
+                                                        <DataTrigger.EnterActions>
+                                                            <BeginStoryboard>
+                                                                <Storyboard>
+                                                                    <DoubleAnimationUsingKeyFrames
+                                                                        Storyboard.TargetName="FlashOverlay"
+                                                                        Storyboard.TargetProperty="Opacity">
+                                                                        <EasingDoubleKeyFrame KeyTime="0:0:0.0" Value="0" />
+                                                                        <EasingDoubleKeyFrame KeyTime="0:0:0.08" Value="0.18">
+                                                                            <EasingDoubleKeyFrame.EasingFunction>
+                                                                                <QuadraticEase EasingMode="EaseOut" />
+                                                                            </EasingDoubleKeyFrame.EasingFunction>
+                                                                        </EasingDoubleKeyFrame>
+                                                                        <EasingDoubleKeyFrame KeyTime="0:0:0.4" Value="0">
+                                                                            <EasingDoubleKeyFrame.EasingFunction>
+                                                                                <QuadraticEase EasingMode="EaseIn" />
+                                                                            </EasingDoubleKeyFrame.EasingFunction>
+                                                                        </EasingDoubleKeyFrame>
+                                                                    </DoubleAnimationUsingKeyFrames>
+                                                                </Storyboard>
+                                                            </BeginStoryboard>
+                                                        </DataTrigger.EnterActions>
+                                                    </DataTrigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="3*" MinWidth="100" />
+                                            <ColumnDefinition Width="4*" MinWidth="80" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- Command name -->
+                                        <TextBlock Grid.Column="0" Text="{Binding Command}"
+                                                   FontSize="13" FontWeight="Medium"
+                                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                                   VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis" />
+
+                                        <!-- Key caps display -->
+                                        <ItemsControl Grid.Column="1"
+                                                      ItemsSource="{Binding Chords}"
+                                                      VerticalAlignment="Center">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel Orientation="Horizontal" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Horizontal" Margin="0,0,4,0">
+                                                        <Border Background="#FF2a2a46"
+                                                                BorderBrush="#FF4a4a6e"
+                                                                BorderThickness="1"
+                                                                CornerRadius="4"
+                                                                Padding="8,3"
+                                                                Margin="0,1">
+                                                            <TextBlock Text="{Binding}"
+                                                                       FontSize="12"
+                                                                       FontFamily="Consolas"
+                                                                       Foreground="{StaticResource AccentBrush}" />
+                                                        </Border>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+
+                                        <!-- Edit / Delete -->
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal"
+                                                    HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                    Width="80">
+                                            <Button Content="Edit" Style="{StaticResource IconButton}"
+                                                    Command="{Binding DataContext.EditBindingCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                                    CommandParameter="{Binding}"
+                                                    Margin="0,0,6,0" />
+                                            <Button Content="Del" Style="{StaticResource IconButton}"
+                                                    Command="{Binding DataContext.DeleteBindingCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                                    CommandParameter="{Binding}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <!-- Empty state -->
+                        <TextBlock Grid.Row="1"
+                                   Text="No keybindings configured. Click 'Add Binding' to get started."
+                                   FontSize="13"
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Bindings.Count}" Value="0">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                </Border>
+
+                <!-- Settings expander -->
+                <Border Grid.Row="1" Margin="0,12,0,0"
+                        Background="{StaticResource SurfaceBrush}"
+                        CornerRadius="6"
+                        BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="1">
+                    <Expander IsExpanded="{Binding IsSettingsExpanded}" Foreground="{StaticResource TextPrimaryBrush}">
+                        <Expander.Header>
+                            <TextBlock Text="SETTINGS" FontSize="11" FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextSecondaryBrush}" />
+                        </Expander.Header>
+                        <Grid Margin="16,4,16,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="20" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="8" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="8" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Base URL"
+                                       FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                                       VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <TextBox Grid.Row="0" Grid.Column="1"
+                                     Text="{Binding CiderBaseUrl, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource DarkTextBox}" />
+
+                            <TextBlock Grid.Row="0" Grid.Column="3" Text="App Token"
+                                       FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                                       VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <TextBox Grid.Row="0" Grid.Column="4"
+                                     Text="{Binding AppToken, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource DarkTextBox}" />
+
+                            <TextBlock Grid.Row="2" Grid.Column="0"
+                                       FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                                       VerticalAlignment="Center" Margin="0,0,10,0">
+                                <Run Text="Volume Step " /><Run Text="{Binding VolumeStep, StringFormat='{}{0:P0}', Mode=OneWay}" Foreground="{StaticResource TextPrimaryBrush}" />
+                            </TextBlock>
+                            <Slider Grid.Row="2" Grid.Column="1"
+                                    Value="{Binding VolumeStep}"
+                                    Minimum="0.01" Maximum="0.25"
+                                    TickFrequency="0.01"
+                                    IsSnapToTickEnabled="True"
+                                    VerticalAlignment="Center" />
+
+                            <TextBlock Grid.Row="2" Grid.Column="3"
+                                       FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                                       VerticalAlignment="Center" Margin="0,0,10,0">
+                                <Run Text="Seek Step " /><Run Text="{Binding SeekStep, StringFormat='{}{0:0}s', Mode=OneWay}" Foreground="{StaticResource TextPrimaryBrush}" />
+                            </TextBlock>
+                            <Slider Grid.Row="2" Grid.Column="4"
+                                    Value="{Binding SeekStep}"
+                                    Minimum="1" Maximum="30"
+                                    TickFrequency="1"
+                                    IsSnapToTickEnabled="True"
+                                    VerticalAlignment="Center" />
+
+                            <CheckBox Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2"
+                                      IsChecked="{Binding RunOnStartup}"
+                                      Foreground="{StaticResource TextSecondaryBrush}"
+                                      FontSize="12"
+                                      VerticalAlignment="Center">
+                                <TextBlock Text="Run on Windows startup"
+                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                           FontSize="12" />
+                            </CheckBox>
+
+                            <CheckBox Grid.Row="4" Grid.Column="3" Grid.ColumnSpan="2"
+                                      IsChecked="{Binding MinimizeToTray}"
+                                      Foreground="{StaticResource TextSecondaryBrush}"
+                                      FontSize="12"
+                                      VerticalAlignment="Center">
+                                <TextBlock Text="Minimize to tray on close"
+                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                           FontSize="12" />
+                            </CheckBox>
+                        </Grid>
+                    </Expander>
+                </Border>
+            </Grid>
+
+            <!-- Drag splitter -->
+            <GridSplitter Grid.Column="1" Width="6"
+                          HorizontalAlignment="Center" VerticalAlignment="Stretch"
+                          Background="Transparent" Cursor="SizeWE"
+                          ShowsPreview="False" />
+
+            <!-- Right column: Log viewer -->
+            <Border Grid.Column="2"
+                    Background="{StaticResource SurfaceBrush}"
+                    CornerRadius="6"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Log header -->
+                    <Border Grid.Row="0" Background="{StaticResource SurfaceLightBrush}"
+                            CornerRadius="6,6,0,0" Padding="12,10">
+                        <TextBlock Text="LOG" FontSize="11" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextSecondaryBrush}" />
+                    </Border>
+
+                    <!-- Log content -->
+                    <TextBox x:Name="LogTextBox"
+                             Grid.Row="1"
+                             Text="{Binding LogSink.LogText, Mode=OneWay}"
+                             IsReadOnly="True"
+                             TextWrapping="NoWrap"
+                             AcceptsReturn="True"
+                             FontSize="11" FontFamily="Consolas"
+                             Foreground="{StaticResource TextPrimaryBrush}"
+                             CaretBrush="{StaticResource TextPrimaryBrush}"
+                             Background="#FF16162a"
+                             BorderThickness="0"
+                             Padding="8,6"
+                             VerticalScrollBarVisibility="Auto"
+                             HorizontalScrollBarVisibility="Auto" />
+
+                    <!-- Log controls -->
+                    <StackPanel Grid.Row="2" Margin="8,6,8,8">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock Text="Level:" FontSize="11"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <ComboBox ItemsSource="{Binding LogLevels}"
+                                      SelectedItem="{Binding SelectedLogLevel}"
+                                      Width="110" FontSize="11" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="Copy" Style="{StaticResource IconButton}"
+                                    Command="{Binding CopyLogCommand}"
+                                    Margin="0,0,6,0" />
+                            <Button Content="Clear" Style="{StaticResource IconButton}"
+                                    Command="{Binding ClearLogCommand}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Bottom bar: Add + Save -->
+        <Border Grid.Row="2" Padding="20,14">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="+ Add Binding"
+                        Style="{StaticResource AccentButton}"
+                        Command="{Binding AddBindingCommand}"
+                        Margin="0,0,10,0" />
+                <Button Content="Save"
+                        Style="{StaticResource DarkButton}"
+                        Command="{Binding SaveCommand}" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

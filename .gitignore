@@ -1,0 +1,25 @@
+# Build output
+bin/
+obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Rider
+.idea/
+
+# NuGet
+*.nupkg
+
+# OS
+Thumbs.db
+Desktop.ini
+
+# Claude
+.claude/
+
+# Project-specific
+sample_projects/
+nul
