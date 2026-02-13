@@ -14,6 +14,16 @@ public partial class MainWindow : Window
         {
             LogTextBox.ScrollToEnd();
         };
+        StateChanged += OnStateChanged;
+    }
+
+    private void OnStateChanged(object? sender, EventArgs e)
+    {
+        if (WindowState == WindowState.Minimized &&
+            DataContext is MainViewModel vm && vm.MinimizeToTray)
+        {
+            Hide();
+        }
     }
 
     protected override void OnClosing(CancelEventArgs e)

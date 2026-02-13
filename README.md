@@ -28,6 +28,14 @@ dotnet run --project CiderKeybinder
 
 Make sure Cider is running before launching. The app will auto-connect to Cider's local API at `http://localhost:10767`.
 
+### Getting your API token
+
+1. Open Cider and go to **Settings**
+2. Navigate to the **Connectivity** tab
+3. Under **Manage External Application Access to Cider**, click the **Manage** button
+4. Click **+ Create New** to generate a new app token
+5. Copy the token and paste it into the **App Token** field in Cider Keybinder's settings
+
 ## Configuration
 
 Open the settings panel in the app to configure:
