@@ -137,9 +137,9 @@ public class CiderSocketClient : ICiderSocketClient, IDisposable
     private void HandleNowPlayingStatusChange(JsonElement data)
     {
         if (data.TryGetProperty("inFavorites", out var f))
-            InFavorites = f.GetBoolean();
+            InFavorites = GetBoolOrInt(f);
         if (data.TryGetProperty("inLibrary", out var l))
-            InLibrary = l.GetBoolean();
+            InLibrary = GetBoolOrInt(l);
     }
 
     private void HandlePlaybackTimeChange(JsonElement data)
@@ -176,8 +176,23 @@ public class CiderSocketClient : ICiderSocketClient, IDisposable
         DurationInMillis = info.TryGetProperty("durationInMillis", out var d) ? d.GetDouble() : 0;
         if (info.TryGetProperty("currentPlaybackTime", out var t))
             CurrentPlaybackTime = t.GetDouble();
+        if (info.TryGetProperty("inFavorites", out var f))
+            InFavorites = GetBoolOrInt(f);
+        if (info.TryGetProperty("inLibrary", out var l))
+            InLibrary = GetBoolOrInt(l);
         OnStateChanged?.Invoke();
     }
+
+    /// <summary>
+    /// Cider returns inFavorites/inLibrary as bool or int depending on version/endpoint.
+    /// </summary>
+    private static bool GetBoolOrInt(JsonElement el) => el.ValueKind switch
+    {
+        JsonValueKind.True => true,
+        JsonValueKind.False => false,
+        JsonValueKind.Number => el.GetInt32() != 0,
+        _ => false
+    };
 
     public void Dispose()
     {
