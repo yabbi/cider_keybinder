@@ -20,6 +20,8 @@ public class MainViewModel : INotifyPropertyChanged
     public ICommand EditBindingCommand { get; }
     public ICommand DeleteBindingCommand { get; }
     public ICommand SaveCommand { get; }
+    public ICommand ExportCommand { get; }
+    public ICommand ImportCommand { get; }
     public ICommand ClearLogCommand { get; }
     public ICommand CopyLogCommand { get; }
 
@@ -193,6 +195,8 @@ public class MainViewModel : INotifyPropertyChanged
         EditBindingCommand = new RelayCommand(param => EditBinding(param as KeyBinding));
         DeleteBindingCommand = new RelayCommand(param => DeleteBinding(param as KeyBinding));
         SaveCommand = new RelayCommand(_ => Save());
+        ExportCommand = new RelayCommand(_ => ExportRequested?.Invoke(this, EventArgs.Empty));
+        ImportCommand = new RelayCommand(_ => ImportRequested?.Invoke(this, EventArgs.Empty));
         ClearLogCommand = new RelayCommand(_ => _logSink.Clear());
         CopyLogCommand = new RelayCommand(_ =>
         {
@@ -262,6 +266,8 @@ public class MainViewModel : INotifyPropertyChanged
     }
 
     public event EventHandler? SaveRequested;
+    public event EventHandler? ExportRequested;
+    public event EventHandler? ImportRequested;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 

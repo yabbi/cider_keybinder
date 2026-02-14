@@ -95,6 +95,37 @@
             <Setter Property="MinWidth" Value="0" />
         </Style>
 
+        <!-- Subtle teal button for import/export -->
+        <Style x:Key="SubtleButton" TargetType="Button" BasedOn="{StaticResource DarkButton}">
+            <Setter Property="Background" Value="#FF1a3a3a" />
+            <Setter Property="BorderBrush" Value="#FF2a5a5a" />
+            <Setter Property="Foreground" Value="#FF5ac8c8" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Padding" Value="14,6" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#FF1f4848" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#FF255555" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- Dark TextBox style -->
         <Style x:Key="DarkTextBox" TargetType="TextBox">
             <Setter Property="Background" Value="#FF16162a" />
@@ -519,6 +550,8 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="8" />
                                 <RowDefinition Height="Auto" />
+                                <RowDefinition Height="12" />
+                                <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
 
                             <TextBlock Grid.Row="0" Grid.Column="0" Text="Base URL"
@@ -578,6 +611,15 @@
                                            Foreground="{StaticResource TextSecondaryBrush}"
                                            FontSize="12" />
                             </CheckBox>
+
+                            <StackPanel Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="5"
+                                        Orientation="Horizontal">
+                                <Button Content="Import" Style="{StaticResource SubtleButton}"
+                                        Command="{Binding ImportCommand}"
+                                        Margin="0,0,8,0" />
+                                <Button Content="Export" Style="{StaticResource SubtleButton}"
+                                        Command="{Binding ExportCommand}" />
+                            </StackPanel>
                         </Grid>
                     </Expander>
                 </Border>

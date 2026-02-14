@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text.Json;
 using System.Threading;
 using System.Windows;
 using CiderKeybinder.Models;
@@ -6,8 +7,10 @@ using CiderKeybinder.Services;
 using CiderKeybinder.ViewModels;
 using CiderKeybinder.Views;
 using Hardcodet.Wpf.TaskbarNotification;
+using Microsoft.Win32;
 using Serilog;
 using Serilog.Events;
+using KeyBinding = CiderKeybinder.Models.KeyBinding;
 
 namespace CiderKeybinder;
 
@@ -92,6 +95,8 @@ public partial class App : Application
             _viewModel.Bindings.Add(b);
 
         _viewModel.SaveRequested += OnSaveRequested;
+        _viewModel.ExportRequested += OnExportRequested;
+        _viewModel.ImportRequested += OnImportRequested;
 
         // Update engine when bindings change
         _viewModel.Bindings.CollectionChanged += (_, _) =>
@@ -264,6 +269,100 @@ public partial class App : Application
         _settings.MinimizeToTray = _viewModel.MinimizeToTray;
         StartupManager.SetEnabled(_viewModel.RunOnStartup);
         _settingsStore.Save(_settings);
+    }
+
+    private void OnExportRequested(object? sender, EventArgs e)
+    {
+        if (_viewModel is null) return;
+
+        // Save current state first so export reflects latest changes
+        OnSaveRequested(null, EventArgs.Empty);
+
+        var dialog = new SaveFileDialog
+        {
+            Title = "Export Settings",
+            Filter = "JSON files (*.json)|*.json",
+            FileName = "CiderKeybinder-export.json",
+            DefaultExt = ".json"
+        };
+
+        if (dialog.ShowDialog(_mainWindow) != true) return;
+
+        try
+        {
+            var export = new ExportData
+            {
+                Settings = _settings,
+                Keybindings = [.. _viewModel.Bindings]
+            };
+
+            var json = JsonSerializer.Serialize(export, new JsonSerializerOptions { WriteIndented = true });
+            File.WriteAllText(dialog.FileName, json);
+            Log.Information("Exported settings to {Path}", dialog.FileName);
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Failed to export settings");
+            MessageBox.Show($"Export failed: {ex.Message}", "Export Error",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private void OnImportRequested(object? sender, EventArgs e)
+    {
+        if (_viewModel is null || _bindingStore is null || _settingsStore is null) return;
+
+        var dialog = new OpenFileDialog
+        {
+            Title = "Import Settings",
+            Filter = "JSON files (*.json)|*.json",
+            DefaultExt = ".json"
+        };
+
+        if (dialog.ShowDialog(_mainWindow) != true) return;
+
+        try
+        {
+            var json = File.ReadAllText(dialog.FileName);
+            var import = JsonSerializer.Deserialize<ExportData>(json);
+            if (import is null)
+            {
+                MessageBox.Show("Invalid export file.", "Import Error",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            // Apply settings
+            if (import.Settings is not null)
+            {
+                _settings = import.Settings;
+                _settingsStore.Save(_settings);
+                _viewModel.CiderBaseUrl = _settings.CiderBaseUrl;
+                _viewModel.AppToken = _settings.AppToken;
+                _viewModel.VolumeStep = _settings.VolumeStep;
+                _viewModel.SeekStep = _settings.SeekStep;
+                _viewModel.RunOnStartup = _settings.RunOnStartup;
+                _viewModel.MinimizeToTray = _settings.MinimizeToTray;
+                StartupManager.SetEnabled(_settings.RunOnStartup);
+            }
+
+            // Apply keybindings
+            if (import.Keybindings is not null)
+            {
+                _viewModel.Bindings.Clear();
+                foreach (var b in import.Keybindings)
+                    _viewModel.Bindings.Add(b);
+                _bindingStore.Save(import.Keybindings);
+            }
+
+            Log.Information("Imported settings from {Path}", dialog.FileName);
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Failed to import settings from {Path}", dialog.FileName);
+            MessageBox.Show($"Import failed: {ex.Message}", "Import Error",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 
     private async void ExitApplication()
